@@ -9,7 +9,7 @@ const syl = seq => `${SITE}/syllabus/mjukr/27/202620001${seq}/view.do`; // 2026�
 
 const MAJORS = [
   {
-    id: 'applied', jamo: 'yu', name: '응용소프트웨어전공', short: '응용소프트웨어',
+    id: 'applied', name: '응용소프트웨어전공', short: '응용소프트웨어',
     lead: '기업에서 쓰는 서비스를 설계하고 만듭니다.',
     about: '기업용 응용 소프트웨어 엔지니어를 키우는 전공입니다. 논리적 사고와 비즈니스 모델링을 익히고, 산업체와 연계한 프로그래밍 실습을 거쳐 소프트웨어 개발·관리·감리 과정 전반을 배웁니다.',
     learn: '서버, 클라우드, 분산 시스템, 생성형 AI',
@@ -24,7 +24,7 @@ const MAJORS = [
     links: { curriculum: page(9780), courses: page(10185), credits: page(9781), transfer: page(9815) },
   },
   {
-    id: 'data', jamo: 'top', name: '데이터사이언스전공', short: '데이터사이언스',
+    id: 'data', name: '데이터사이언스전공', short: '데이터사이언스',
     lead: '데이터를 모으고 분석해 의미를 찾아냅니다.',
     about: '데이터를 수집하고 분석해 표현하는 기술을 다루는 전공입니다. 컴퓨터공학과 통계학에 경영학, 심리학 같은 인문사회 지식을 더하고, 산업체 연계 실습과 프로젝트 중심 수업으로 배웁니다.',
     learn: '통계, 머신러닝, 데이터베이스, 시각화',
@@ -39,7 +39,7 @@ const MAJORS = [
     links: { curriculum: page(9784), courses: page(10186), credits: page(9816), transfer: page(9817) },
   },
   {
-    id: 'ai', jamo: 'bottom', name: '인공지능전공', short: '인공지능',
+    id: 'ai', name: '인공지능전공', short: '인공지능',
     lead: '학습하는 모델을 만들어 현실의 문제에 씁니다.',
     about: '프로그래밍, 수학, 통계학을 기초로 데이터 처리, 머신러닝, 딥러닝을 차례로 배우는 전공입니다. 의료, 금융, 제조, 법률 등 여러 분야에 인공지능을 적용하며 문제 해결 능력을 기릅니다.',
     learn: '머신러닝, 딥러닝, 컴퓨터비전, 자연어처리',
@@ -201,13 +201,35 @@ const PEOPLE = [
   { major: 'ai', name: '정재희', role: '부교수', tel: '031-330-6762', img: 'jung-jaehee' },
   { major: 'ai', name: '장성보', role: '조교수', tel: '02-300-0648', img: 'jang-seongbo' },
 ];
+// 교수 정보: 학교 홈페이지의 교수 소개, 연구업적(최근 3년), 2026학년도 2학기 강의계획서, 연구실 소개 자료에서 옮겼습니다.
+const PROF = {
+  김상균: {"mail": "goldmunt@gmail.com", "room": "종합관 1822호", "field": "멀티미디어처리, 미디어사물인터넷, 블록체인, 오감미디어, 메타버스 및 디지털트윈, 국제표준화(MPEG, IEEE)", "courses": ["AI기술세미나"], "pid": "2068/20070075", "papers": [["2025", "VCM 표준화에서의 성능 평가 방법 이슈 및 동향"], ["2025", "K-means Clustering 기반 음악 표절 검사 시간의 단축 방법"], ["2024", "Smart Contract of Trustworthy Music Management for WEB Service"], ["2024", "NFT Description Method for Managing Ownership of Media Thing Content"]], "more": 4, "works": [["2026", "비파괴 센서 기반 배터리 외관·내부 통합 이기종 데이터 레이크 솔루션 개발 및 K-NPU Edge AI 검사장비 개발"], ["2026", "생성형 AI 수정영역 탐지 및 불법 콘텐츠 검색 표준 기술 개발"], ["2026", "비정형 멀티모달 감각 구조화와 동기화 기술 개발"], ["2026", "기계를 위한 영상 부호화 기술"]], "site": "https://uxm.mju.ac.kr/", "intro": 229909},
+  김일주: {"mail": "ijkim@mju.ac.kr", "room": "종합관 1819호", "field": "인공지능, 머신러닝, 비즈니스 인텔리전스, 추천 시스템, 데이터·웹 마이닝, 이비즈니스 전략", "courses": ["AI·SW와비즈니스", "AI비즈니스모델링", "데이터베이스설계및구현", "아너세미나"], "pid": "2068/20170097", "papers": [["2024", "챗봇 서비스의 사용자 관심사 비교 연구: 페르소나 반영 여부를 중심으로"], ["2024", "교육 분야 디지털 전환을 위한 해외 사례 연구"], ["2024", "머신러닝 분류 모형을 이용한 Netflix 콘텐츠 시청 시간 예측"], ["2024", "LLM 기반 AI 네이티브 게임의 사용자 관심사 도출: 토픽모델링을 중심으로"]], "more": 5, "works": []},
+  김정호: {"mail": "swarchitect@mju.ac.kr", "room": "국제관 S4903호", "field": "소프트웨어 아키텍처", "courses": ["서버아키텍처설계", "캡스톤디자인2", "분산시스템아키텍처특론"], "pid": "2068/20110118", "papers": [], "more": 0, "works": []},
+  김주영: {"mail": "harrykim@mju.ac.kr", "room": "종합관 1604호", "field": "생성형 AI, 컴퓨터비전, 텍스트 기반 향 생성, e스포츠 데이터 분석, 생체 인식", "courses": ["생성형인공지능", "클라우드네이티브와운영기술", "멀티모달 인공지능"], "pid": "2068/20240283", "papers": [["2026", "Structurally valid text-to-scent generation for olfactory entertainment media"], ["2026", "Explainable cross-modal face photo-sketch similarity with region-wise attribution and multi-extractor fusion"], ["2025", "Structured Summarization of League of Legends Match Data Optimized for Large Language Model Input"], ["2025", "SMOTE-Diffusion: A Combined Approach for Authentic Data Generation for Time-Domain Radar Signal in Intelligent Transportation System"]], "more": 5, "works": [["2026", "비파괴 센서 기반 배터리 외관·내부 통합 이기종 데이터 레이크 솔루션 개발 및 K-NPU Edge AI 검사장비 개발"], ["2026", "게임물 등급분류 및 사후관리 효율화를 위한 AI 기반의 게임등급분류 기술 개발"], ["2026", "생성형 AI 수정영역 탐지 및 불법 콘텐츠 검색 표준 기술 개발"], ["2025", "텍스트 기반 향기 생성 기술 개발을 위한 향수 노트 예측 연구"]], "site": "https://aia.mju.ac.kr/", "intro": 229912},
+  이강선: {"mail": "ksl@mju.ac.kr", "room": "인공지능·소프트웨어융합대학 학장실", "field": "데이터 시뮬레이션", "courses": ["비즈니스애널리틱스", "알고리즘"], "pid": "2066/20001305", "papers": [], "more": 0, "works": [["2026", "게임물 등급분류 및 사후관리 효율화를 위한 AI 기반의 게임등급분류 기술 개발"]]},
+  홍대영: {"mail": "dyhong@mju.ac.kr", "room": "종합관 1606호", "field": "데이터과학, 인공지능, 빅데이터 분석, 개인정보 비식별화, 차분프라이버시", "courses": ["텍스트애널리틱스", "신뢰 가능한 인공지능", "데이터사이언스특론"], "pid": "2066/20240284", "papers": [["2025", "Cross-Cancer Transfer Learning for Gastric Cancer Risk Prediction from Electronic Health Records"]], "more": 1, "works": [["2026", "게임물 등급분류 및 사후관리 효율화를 위한 AI 기반의 게임등급분류 기술 개발"], ["2026", "전주기적 위암관리를 위한 인공지능기반 통합형 의사결정지원시스템 개발"]], "intro": 229913},
+  전종훈: {"mail": "jchun@mju.ac.kr", "room": "종합관 1306호", "field": "빅데이터, 데이터베이스, 데이터엔지니어링, 지능형소프트웨어", "courses": ["데이터베이스프로젝트", "인공지능 논문연구 세미나 Ⅱ"], "pid": "2066/19951915", "papers": [["2026", "D-RAG: A Dataset Searching Framework utilizing Retrieval-Augmented Generation Techniques"], ["2024", "NFT Description Method for Managing Ownership of Media Thing Content"], ["2024", "Effects of a randomized controlled trial of mobile app-based Acceptance and Commitment Therapy on depressive symptoms and process variables in college students"]], "more": 3, "works": []},
+  박주영: {"mail": "jypark@mju.ac.kr", "room": "국제관 4703호", "field": "컴퓨터 시뮬레이션", "courses": ["고급웹프로그래밍", "기초프로그래밍2", "운영체제"], "pid": "2066/20200270", "papers": [["2025", "Enhanced Biofilm Disruption in Methicillin-Resistant Staphylococcus aureus Using Rifampin and Fluoroquinolone Combinations"]], "more": 1, "works": []},
+  안현진: {"mail": "ahj92@mju.ac.kr", "room": "종합관 1407호", "field": "편미분 방정식, 응용수학", "courses": ["선형대수학2", "통계적데이터분석", "회귀분석"], "pid": "2066/20230024", "papers": [["2026", "Analysis of a Discontinuous Tracking System for Closest-Target Detection"], ["2026", "Asymptotic Tracking Success or Failure in a time-delayed Pursuer–Evader Model"], ["2026", "Asymptotic target tracking for multi-agent systems under small communication delays in alignment interactions"], ["2026", "Selective Convergence of Followers to Multiple Leaders With Repulsion and Cohesion on Riemannian Manifolds"]], "more": 36, "works": [["2026", "다양체들 위에서 다이나미컬 시스템과 최적화 알고리즘 연구"]]},
+  오민식: {"mail": "msoh@mju.ac.kr", "room": "", "field": "의생명 데이터 인공지능 분석(오믹스, 의료영상, 단일세포 전사체)", "courses": ["딥러닝", "금융데이터인텔리전스", "기초프로그래밍2"], "pid": "2032/20220040", "papers": [["2026", "Integrative evidence-knowledge marker selection enhances LLM-based cell type annotation in single-cell RNA-seq analysis"], ["2026", "Annotation-free phenotype prediction using knowledge-augmented clustering from single-cell RNA sequencing data"], ["2026", "scFANCL: Dual contrastive learning with false-negative correction at cell level for single-cell RNA-seq clustering"], ["2026", "Ferroptosis-based therapeutic strategy targeting iron metabolism and SLC7A11 overcomes oxaliplatin resistance in patient-derived pancreatic cancer organoids"]], "more": 6, "works": [["2026", "단일세포 전사체 분석을 위한 문헌 근거 기반 Cell Type-Marker 관계 자동 큐레이션 AI Agent 개발"], ["2026", "게임물 등급분류 및 사후관리 효율화를 위한 AI 기반의 게임등급분류 기술 개발"], ["2026", "메타버스를 위한 미디어사물인터넷 인공지능 및 NFT 인터페이스 표준개발"], ["2025", "CRISPR-Cas9 유도 대규모 DNA 결실 검출·정량화를 위한 클라이언트 사이드 고속·고정밀 웹 기반 분석 플랫폼 개발"]], "intro": 229911},
+  정재희: {"mail": "jhjung@mju.ac.kr", "room": "", "field": "", "courses": [], "pid": "2032/20190381", "papers": [["2026", "Empirical-Data-Driven LOS Reclassification via Adaptive Branching Framework for Reflecting Urban Traffic Heterogeneity"], ["2025", "HADP: Hybrid A*-Diffusion Planner for Robust Navigation in Dynamic Obstacle Environments"], ["2025", "HiMSELF: A Hierarchical Misbehavior Classification with Sequence Embedding by Latent Features in Vehicular Ad-Hoc Networks"], ["2025", "Controllable Mask Diffusion Model for medical annotation synthesis with semantic information extraction"]], "more": 8, "works": [["2026", "단백질 기능 예측을 위한 지식 그래프 RAG 기반 퓨삿 제로샷 모델 연구"], ["2025", "V2X 기반 원격지원 모빌리티를 위한 사이버 보안 플랫폼 기술 개발"], ["2025", "자율차-일반차 혼재상황 대비 AI기반 자율주행모빌리티 운영 플랫폼 개발"], ["2024", "자동 유전자 기능 주석과 유전자 기능 분석을 위한 염기서열과 그래프 기반 자기 지도 학습 알고리즘 연구"]], "site": "https://ds.mju.ac.kr"},
+  장성보: {"mail": "sjang@mju.ac.kr", "room": "종합관 S1307호", "field": "", "courses": ["기초프로그래밍2", "빅데이터기술특론"], "pid": "2032/20260023", "papers": [], "more": 0, "works": []},
+};
 const EMERITI = '명예교수 최성운(응용소프트웨어), 김대원(데이터사이언스)';
 
 const LABS = [
+  // 바로 열리는 웹사이트가 있으면 site, 없으면 학부에 올라온 소개 글
   { name: 'UX Media Lab', prof: '김상균', url: 'https://uxm.mju.ac.kr/' },
-  { name: 'AI & Data Analytics Lab', prof: '오민식', url: page(11666) },
+  { name: 'AI & Data Analytics Lab', prof: '오민식', url: post(1659, 229911) },
   { name: 'AI & Applications Lab', prof: '김주영', url: 'https://aia.mju.ac.kr/#/home' },
   { name: 'Machine Intelligence & Reliable AI Lab', prof: '홍대영', url: post(1659, 229913) },
+];
+// 연구소와 사업단
+const LINKS = [
+  ['정재희 교수 홈페이지', '교수 소개에 연결된 주소', 'https://ds.mju.ac.kr'],
+  ['AI·Bigdata·ICT 융합교육(ABI-X)사업단', '데이터사이언스전공이 참여합니다', 'https://aict.mju.ac.kr/aict/index.do'],
+  ['학부 연구실 소개 게시판', '연구실별 소개 자료', page(11666)],
 ];
 
 const NOTICES = [
