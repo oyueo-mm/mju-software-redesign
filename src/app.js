@@ -22,7 +22,7 @@ const say = t => { $('#say').textContent = t; };
 
 // 전공 체험 화면(demo.js, lab.js). size: mini 글 속, idle 보기만. stage는 화면을 채우는 조작 가능한 체험입니다.
 const demo = (id, size) => `<span class="demo" data-demo="${id}" data-size="${size}" aria-hidden="true"></span>`;
-const ALT = { applied: '전 세계 접속을 나눠 처리하는 서버망 모의 실험', data: '실제 승하차 기록으로 그린 수도권 지하철의 하루', ai: '학습된 신경망이 로봇을 걷게 하는 모의 실험', dna: '유전체에서 변이를 찾는 모의 실험', money: '거래망에서 이상 거래를 찾는 모의 실험', factory: '기판에서 불량을 찾는 모의 실험' };
+const ALT = { applied: '전 세계 접속을 나눠 처리하는 서버망 모의 실험', data: '실제 승하차 기록으로 그린 수도권 지하철의 하루', ai: '학습된 신경망으로 걷는 로봇 부대에 운석이 떨어지는 모의 실험', dna: '유전체에서 변이를 찾는 모의 실험', money: '거래망에서 이상 거래를 찾는 모의 실험', factory: '기판에서 불량을 찾는 모의 실험', battery: '배터리 이상을 미리 알아내는 모의 실험', chain: '위조된 신분증을 잡아내는 블록체인 모의 실험', taste: '취향에 맞는 작품을 추천하는 모의 실험', stock: '주가의 앞날과 위험도를 재는 모의 실험', rocket: '로켓이 착륙을 스스로 배우는 모의 실험', drones: '드론 1,300대가 밤하늘에 그림을 그리는 모의 실험', hole: '블랙홀 주위로 빛이 휘는 모의 실험', galaxy: '은하 두 개가 부딪치는 모의 실험', ink: '물감이 흐르는 모의 실험' };
 const stage = (id, text, cls = '') => `<section class="stage dark ${cls}"><div class="txt">${text}</div><div class="demo" data-demo="${id}" data-size="full" role="img" aria-label="${ALT[id]}"></div><div class="bar"><p class="note"></p><p class="hint"></p><div class="ctl"></div></div></section>`;
 
 const now = new Date();
@@ -156,10 +156,12 @@ const changes = () => `
 // 신입생 안내
 let liked = new Set(), pathMajor = 'applied';
 // 바로 움직여 볼 수 있는 항목과 장면
-const PLAY = [['유전체', 'dna'], ['교통 혼잡', 'data'], ['금융 거래', 'money'], ['제조 결함', 'factory'], ['몰리는 접속', 'applied']], sceneOf = t => PLAY.find(([k]) => t.includes(k))?.[1];
-let toy = 'dna';
+const PLAY = [['유전체', 'dna'], ['교통 혼잡', 'data'], ['금융 거래', 'money'], ['제조 결함', 'factory'], ['배터리', 'battery'], ['블록체인', 'chain'], ['추천', 'taste'], ['주가', 'stock'], ['몰리는 접속', 'applied'], ['로켓', 'rocket'], ['로봇 부대', 'ai'], ['드론', 'drones'], ['블랙홀', 'hole'], ['은하', 'galaxy'], ['물감', 'ink']], sceneOf = t => PLAY.find(([k]) => t.includes(k))?.[1];
+let toy = 'rocket';
 const toyBox = () => stage(toy, '', 'tile');
-const WISH = [0, 1, 2].flatMap(i => MAJORS.map(m => [m.id, m.uses[i]]));
+// 앞의 여섯은 이 사이트에서 더한 것, 뒤의 아홉은 전공 소개에 나온 예
+const BIG = [['ai', '스스로 착륙을 배우는 로켓'], ['data', '블랙홀 주위로 휘는 빛 계산하기'], ['applied', '드론 1,300대로 밤하늘에 그림 그리기'], ['data', '은하 두 개 부딪쳐 보기'], ['applied', '손끝으로 흐르는 물감 그래픽'], ['ai', '운석을 맞아도 일어나는 로봇 부대']], WISH = [...BIG, ...[0, 1, 2].flatMap(i => MAJORS.map(m => [m.id, m.uses[i]]))];
+const chips = (from, to) => WISH.slice(from, to).map((w, i) => `<button type="button" data-wish="${from + i}" aria-pressed="${liked.has(from + i)}"${sceneOf(w[1]) ? ' class="run"' : ''}>${esc(w[1])}</button>`).join('');
 const taste = draw => {
   const n = Object.fromEntries(MAJORS.map(m => [m.id, WISH.filter((w, i) => w[0] === m.id && liked.has(i)).length]));
   const top = Math.max(...Object.values(n)), win = MAJORS.filter(m => top && n[m.id] === top);
@@ -173,8 +175,8 @@ const path = () => grid(major(pathMajor));
 const fresh = () => `
 <section class="hi"><div class="in"><h1 tabindex="-1">처음 만나는 융합소프트웨어학부</h1><p>코딩을 처음 배우는 사람도 시작할 수 있습니다. 1학년에는 세 전공이 같은 과목으로 출발하고, 학년이 오르면서 서버와 클라우드, 데이터 분석, 인공지능 중 하나를 깊게 배웁니다.</p>
 <ul class="btns"><li><a class="btn b" href="#/new/taste">맞는 전공 찾기</a></li><li><a class="btn" href="#/new/path">4년 미리 보기</a></li><li><a class="btn" href="#/new/when">전공 정하는 때</a></li><li><a class="btn" href="#/new/faq">자주 묻는 질문</a></li></ul></div></section>
-<section class="band" id="taste"><div class="in"><div class="head"><div><h2>무엇을 만들어 보고 싶나요?</h2><p class="mute" style="margin-top:6px">전공들이 직접 든 예입니다. 세모가 붙은 것은 고르면 바로 움직여 볼 수 있습니다.</p></div></div>
-<div class="taste"><div><div class="wish" role="group" aria-label="해 보고 싶은 것">${WISH.map((w, i) => `<button type="button" data-wish="${i}" aria-pressed="${liked.has(i)}"${sceneOf(w[1]) ? ' class="run"' : ''}>${esc(w[1])}</button>`).join('')}</div><div class="fit" id="fit" aria-live="polite">${taste()}</div></div><div class="toy" id="toy">${toyBox()}</div></div></div></section>
+<section class="band" id="taste"><div class="in"><div class="head"><div><h2>무엇을 만들어 보고 싶나요?</h2><p class="mute" style="margin-top:6px">고르면 바로 움직여 볼 수 있고, 고른 만큼 맞는 전공을 알려 줍니다.</p></div></div>
+<div class="taste"><div><div class="wish" role="group" aria-label="크게 놀아 보기">${chips(0, BIG.length)}</div><p class="mute from">전공 소개에 나온 예</p><div class="wish" role="group" aria-label="전공 소개에 나온 예">${chips(BIG.length)}</div><div class="fit" id="fit" aria-live="polite">${taste()}</div></div><div class="toy" id="toy">${toyBox()}</div></div></div></section>
 <section class="band soft" id="path"><div class="in"><div class="head"><div><h2>4년 동안 이렇게 배웁니다</h2><p class="mute" style="margin-top:6px">과목을 누르면 무엇을 배우는지 나옵니다.</p></div><div class="chips" data-act="path" role="group" aria-label="전공 선택">${MAJORS.map(m => `<button type="button" data-m="${m.id}" aria-pressed="${m.id === pathMajor}">${m.short}</button>`).join('')}</div></div><div id="years">${path()}</div></div></section>
 <section class="band" id="when"><div class="in"><div class="head"><h2>전공은 언제 정하나요?</h2><a class="more" href="${MAJORFREE}" ${ext}>학교 안내 원문</a></div>
 <p style="max-width:40em;margin-bottom:28px">자율전공이나 단과대학으로 입학했다면 두 학기를 보낸 뒤에 정합니다. 1학년 동안 들어 보고 고를 수 있습니다.</p>

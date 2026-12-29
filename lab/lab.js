@@ -9,6 +9,8 @@ import { calm, V, rnd, clamp, soft, bytes, BLUE, WHITE, glow, Dots, Wires, base 
 import { subway } from './subway.js';
 import { robot } from './robot.js';
 import { dna, money, factory } from './wish.js';
+import { rocket, drones, hole, galaxy, ink } from './wow.js';
+import { battery, chain, taste, stock } from './more.js';
 
 // ---------- 응용소프트웨어: 전 세계 접속을 나눠 받는 서버망 ----------
 const at = (lat, lon, r = 1) => { const a = lat * Math.PI / 180, o = lon * Math.PI / 180; return V(Math.cos(a) * Math.sin(o) * r, Math.sin(a) * r, Math.cos(a) * Math.cos(o) * r); };
@@ -64,22 +66,24 @@ const planet = mini => {
 };
 
 // ---------- 화면 관리: 큰 화면은 하나씩, 작은 화면은 가볍게 ----------
-const KIND = { applied: planet, data: subway, ai: robot, dna, money, factory }; let big, small, all = [], raf = 0, prev = 0, tick = 0;
+const KIND = { applied: planet, data: subway, ai: robot, dna, money, factory, battery, chain, taste, stock, rocket, drones, hole, galaxy, ink }; let big, small, all = [], raf = 0, prev = 0, tick = 0;
 const makeBig = () => { const r = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; const c = new EffectComposer(r); c.addPass(new RenderPass(new T.Scene(), new T.Camera())); c.addPass(new UnrealBloomPass(new T.Vector2(2, 2), .6, .5, .1)); c.addPass(new OutputPass()); return { r, c, w: 0, h: 0 }; };
 const paint = d => {
   const { w, h, s, full, run, cv } = d; if (!w) return; const W = cv.width, H = cv.height, cam = run.cam; run.view(w, h); cam.aspect = w / h;
   const shift = d.shift(); if (shift) cam.setViewOffset(W, H, -W * shift[0], -H * shift[1], W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); run.mats.forEach(m => { m.uniforms.u.value = s * (d.mini ? Math.max(.4, h / 190) * (run.dot || 1) : Math.sqrt(Math.min(h, w * 1.3) / 800)); });
   run.scene.background = d.bg; const ctx = cv.getContext('2d');
-  if (full) { big ||= makeBig(); if (big.w !== W || big.h !== H) { big.r.setSize(W, H, false); big.c.setSize(W, H); big.w = W; big.h = H; } const [a, b] = big.c.passes; a.scene = run.scene; a.camera = cam; [b.strength, b.radius, b.threshold] = run.bloom; big.c.render(); ctx.drawImage(big.r.domElement, 0, 0); }
-  else { small ||= new T.WebGLRenderer({ antialias: true }); const e = small.domElement; if (e.width < W || e.height < H) small.setSize(Math.max(e.width, W), Math.max(e.height, H), false); small.setViewport(0, 0, W, H); small.setScissor(0, 0, W, H); small.setScissorTest(true); small.render(run.scene, cam); ctx.drawImage(e, 0, e.height - H, W, H, 0, 0, W, H); }
+  if (full) { big ||= makeBig(); if (run.prep) { run.prep(big.r); run.prep = null; } if (big.w !== W || big.h !== H) { big.r.setSize(W, H, false); big.c.setSize(W, H); big.w = W; big.h = H; } const [a, b] = big.c.passes; a.scene = run.scene; a.camera = cam; [b.strength, b.radius, b.threshold] = run.bloom; big.c.render(); ctx.drawImage(big.r.domElement, 0, 0); }
+  else { small ||= new T.WebGLRenderer({ antialias: true }); if (run.prep) { run.prep(small); run.prep = null; } const e = small.domElement; if (e.width < W || e.height < H) small.setSize(Math.max(e.width, W), Math.max(e.height, H), false); small.setViewport(0, 0, W, H); small.setScissor(0, 0, W, H); small.setScissorTest(true); small.render(run.scene, cam); ctx.drawImage(e, 0, e.height - H, W, H, 0, 0, W, H); }
   if (d.tags) { const v = V(); run.labels.forEach((l, i) => { const e = d.tags.children[i] || d.tags.appendChild(document.createElement('span')); v.copy(l.v).project(cam); const ok = v.z < 1 && Math.abs(v.x) < .97 && Math.abs(v.y) < .95; if (e.textContent !== l.text) e.textContent = l.text; const x = Math.min((v.x + 1) / 2 * w + 12, w - e.offsetWidth - 10); e.style.transform = `translate(${x}px,${(1 - v.y) / 2 * h}px)`; e.style.opacity = ok ? clamp(l.a, 0, 1) : 0; }); for (let i = run.labels.length; i < d.tags.children.length; i++) d.tags.children[i].style.opacity = 0; }
 };
 const tell = d => { if (!d.note) return; const t = d.run.note(); if (d.note.textContent !== t) d.note.textContent = t; d.btns.forEach((b, i) => { const v = d.run.on ? d.run.on(i) : d.run.active ? i < 3 && d.run.active() === i : null; if (v !== null && v !== undefined) b.setAttribute('aria-pressed', v); }); if (d.run.wantsDraw) d.el.classList.toggle('drawing', d.run.wantsDraw()); };
 const live = () => { const v = all.filter(d => d.seen && d.w && d.el.isConnected), f = v.filter(d => d.full).sort((a, b) => b.ratio - a.ratio)[0]; return v.filter(d => !d.full || d === f); };
-const loop = t => { raf = 0; const on = live(); if (!on.length || document.hidden) { prev = 0; return; } const dt = Math.min(.05, prev ? (t - prev) / 1000 : .016); prev = t; tick += dt; on.forEach(d => { d.run.step(dt); paint(d); }); if (tick > .2) { tick = 0; on.forEach(tell); } raf = requestAnimationFrame(loop); };
+// 화면이 버거우면 해상도를 조금씩 낮춥니다
+let heavy = 0, thin = 1; const pace = (on, dt) => { heavy = clamp(heavy + (dt > .024 ? dt : -dt * .6), 0, 3); if (heavy > 1.4 && thin > .5) { heavy = 0; thin = Math.max(.5, thin * .8); on.filter(d => d.full).forEach(fit); } };
+const loop = t => { raf = 0; const on = live(); if (!on.length || document.hidden) { prev = 0; return; } const dt = Math.min(.05, prev ? (t - prev) / 1000 : .016); prev = t; tick += dt; on.forEach(d => { d.run.step(dt); paint(d); }); pace(on, dt); if (tick > .2) { tick = 0; on.forEach(tell); } raf = requestAnimationFrame(loop); };
 const wake = () => { if (!raf && !calm.matches) { prev = 0; raf = requestAnimationFrame(loop); } };
-const settle = (d, sec = 3) => { if (!d.w) return; for (let i = 0; i < sec * 25; i++) d.run.step(.04, true); paint(d); tell(d); }; // 움직임을 줄인 기기: 결과 장면만 보여 줍니다
-const fit = d => { const w = d.el.clientWidth, h = d.el.clientHeight; if (!w || !h) return; const s = d.s = Math.min(devicePixelRatio || 1, d.full ? Math.min(2, Math.sqrt(2.6e6 / (w * h))) : 2); d.w = w; d.h = h; d.cv.width = Math.round(w * s); d.cv.height = Math.round(h * s); if (calm.matches) settle(d); else if (d.seen) { d.run.step(.001, true); paint(d); } };
+const settle = (d, sec = 3) => { if (!d.w) return; if (d.run.prep) paint(d); for (let i = 0; i < sec * 25; i++) d.run.step(.04, true); paint(d); tell(d); }; // 움직임을 줄인 기기: 결과 장면만 보여 줍니다
+const fit = d => { const w = d.el.clientWidth, h = d.el.clientHeight; if (!w || !h) return; const s = d.s = Math.min(devicePixelRatio || 1, d.full ? Math.min(2, Math.sqrt((d.run.px || 2.3e6) / (w * h))) * (d.full ? thin : 1) : 2); d.w = w; d.h = h; d.cv.width = Math.round(w * s); d.cv.height = Math.round(h * s); if (calm.matches) settle(d); else if (d.seen) { d.run.step(.001, true); paint(d); } };
 const eye = new IntersectionObserver(es => { es.forEach(e => { const d = all.find(x => x.el === e.target); if (d) { d.seen = e.isIntersecting; d.ratio = e.intersectionRatio; } }); wake(); }, { threshold: [0, .15, .3, .45, .6, .75, .9] });
 const size = new ResizeObserver(es => { es.forEach(e => { const d = all.find(x => x.el === e.target); if (d) fit(d); }); wake(); });
 document.addEventListener('visibilitychange', wake);
@@ -91,7 +95,7 @@ const hands = d => {
   d.btns = d.run.buttons.map(([t, f]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { d.box.classList.add('play'); f(); after(); tell(d); }; return b; }); d.box.querySelector('.ctl').replaceChildren(...d.btns);
 };
 const scan = () => {
-  eye.disconnect(); size.disconnect(); all.forEach(d => d.run.scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }));
+  eye.disconnect(); size.disconnect(); all.forEach(d => { d.run.free?.(); d.run.scene.traverse(o => { o.geometry?.dispose(); [o.material].flat().forEach(m => m?.dispose?.()); }); });
   all = [...document.querySelectorAll('[data-demo]')].map(el => {
     const full = el.dataset.size === 'full', run = KIND[el.dataset.demo](!full && el.dataset.size === 'mini', !full), cv = document.createElement('canvas'), box = el.closest('.stage'), d = { el, cv, run, full, box, mini: el.dataset.size === 'mini', btns: [], seen: false, ratio: 0, bg: new T.Color(getComputedStyle(el).getPropertyValue('--bg').trim() || '#0c0c0e') };
     if (run.scene.fog) run.scene.fog.color = d.bg; cv.setAttribute('aria-hidden', 'true'); el.replaceChildren(cv); run.ready = () => { if (calm.matches) settle(d, 2); }; d.shift = () => full && d.w > 900 ? [.215, -.02] : null;
