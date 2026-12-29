@@ -20,10 +20,8 @@ const POP = [{ scale: 1 }, { scale: 1.28 }, { scale: 1 }];
 const enter = (box, sel) => $$(sel, box).slice(0, 14).forEach((el, i) => move(el, RISE, 420, i * 35));
 const say = t => { $('#say').textContent = t; };
 
-// 전공마다 조형이 하나씩 있습니다. 움직이는 그림은 scene.js가 .obj 안에 그리고, 준비되기 전에는 정지 그림이 보입니다.
-const FORM = id => `../assets/forms/${id}.webp`;
-const still = (id, cls = '') => `<img class="${cls}" src="${FORM(id)}" alt="" width="760" height="760">`;
-const obj = (...ids) => `<div class="obj" aria-hidden="true">${ids.map(id => still(id, 'f-' + id)).join('')}</div>`;
+// 전공마다 하는 일을 보여 주는 작은 프로그램이 있습니다(demo.js). size: mini 글 속, idle 보기만, full 눌러 보기
+const demo = (id, size) => size === 'full' ? `<div class="lab"><button type="button" class="demo" data-demo="${id}" data-size="full" aria-label="${major(id).short} 실험, 눌러서 바꾸기"></button><p class="cap"><span class="note"></span><span class="hint"></span></p></div>` : `<span class="demo" data-demo="${id}" data-size="${size}" aria-hidden="true"></span>`;
 
 const now = new Date();
 const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
@@ -51,7 +49,7 @@ const noticeRows = list => list.map(n => `<li><a href="${n.url}" ${ext}><span cl
 const board = max => `<div class="chips" data-act="notice" data-max="${max}" role="group" aria-label="공지 종류">${['전체', '학사', '취업·특강'].map((t, i) => `<button type="button" data-t="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div>`;
 const labs = () => `<div class="labs">${LABS.map(l => `<a href="${l.url}" ${ext}><b>${esc(l.name)}</b><span class="mute">${l.prof} 교수, ${l.url.includes('/bbs/') ? '소개 글' : '웹사이트'}</span></a>`).join('')}</div>`;
 
-const LEAD = '국제적인 감각과 인문학적 소양을 갖춘 소프트웨어 엔지니어를 키웁니다. 서로 다른 세 전공이 하나로 섞이는 곳입니다.';
+const LEAD = '국제적인 감각과 인문학적 소양을 갖춘 소프트웨어 엔지니어를 키웁니다.';
 const tiles = () => {
   const m = major(me.major), to = m ? `#/majors/${m.id}/` : '';
   const c = COHORTS.find(x => x.id === (m?.id === 'ai' ? '2025' : me.cohort));
@@ -67,20 +65,18 @@ const tiles = () => {
 };
 const pickHint = () => me.major ? '선택한 내용은 이 기기에만 저장됩니다.' : '전공을 고르면 아래 메뉴가 내 전공에 맞춰집니다.';
 
-// 학부 소개: 글을 내려 읽으면 전공의 조형이 하나씩 나왔다가 마지막에 한 덩어리로 녹아 붙습니다.
-const story = () => `<section class="story" id="about" data-step="4" data-pose="fusion" aria-label="학부 소개">
-  <div class="stage">${obj('apart', 'fusion', 'applied', 'data', 'ai')}</div>
-  <div class="steps">
-    <div class="step"><h2>서로 다른 산업,<br>하나의 소프트웨어</h2><p>금융, 기계, 미디어, 의료처럼 서로 다른 산업에서 소프트웨어가 핵심 경쟁력이 되었습니다. 우리 학부는 세 전공에서 각 분야에 맞는 전문 교육을 합니다.</p></div>
-    ${MAJORS.map(m => `<div class="step"><h2>${m.name}</h2><p>${m.lead}</p><p class="small">${m.learn}</p><a class="btn" href="#/majors/${m.id}">자세히 보기</a></div>`).join('')}
-    <div class="step" id="goals"><h2>셋이 겹쳐<br>융합이 됩니다</h2><dl>${GOALS.map(g => `<div><dt>${g[0]}</dt><dd>${g[1]}</dd></div>`).join('')}</dl></div>
+// 전공 셋: 왼쪽 이름을 내려 읽으면 오른쪽 프로그램이 따라 바뀝니다.
+const story = () => `<section class="story dark" data-step="0" aria-label="세 전공"><div class="in">
+  <div class="steps">${MAJORS.map(m => `<div class="step"><h2>${m.short}</h2><div class="more-in"><p>${m.lead}</p><p class="mute">${m.learn}</p><a class="btn" href="#/majors/${m.id}">자세히 보기</a></div>${demo(m.id, 'full')}</div>`).join('')}</div>
   </div></section>`;
+const SAY = '금융, 기계, 미디어, 의료처럼 서로 다른 산업에서 소프트웨어가 핵심 경쟁력이 되었습니다. 우리 학부는 세 전공에서 각 분야에 맞는 전문 교육을 합니다.';
+const intro = () => `<section class="band" id="about"><div class="in"><h2 class="label">학부 소개</h2><p class="say">${SAY.split(' ').map(w => `<span>${w}</span>`).join(' ')}</p>
+  <dl class="aims" id="goals">${GOALS.map(g => `<div><dt>${g[0]}</dt><dd>${g[1]}</dd></div>`).join('')}</dl></div></section>`;
 
 const home = () => `
-<section class="hero" data-pose="fusion">${obj('fusion', 'applied', 'data', 'ai')}<div class="in">
-  <h1 tabindex="-1">융합<br>소프트웨어<wbr>학부</h1><p class="lead">${LEAD}</p>
-  <div class="btns"><a class="btn" href="#/new">처음이라면 여기부터</a><a class="btn line" href="#/majors">전공 비교하기</a></div>
-  <ul class="trio">${MAJORS.map(m => `<li><a href="#/majors/${m.id}" data-m="${m.id}" style="--k:var(--${m.id})"><b>${m.short}</b><span>${m.lead}</span></a></li>`).join('')}</ul>
+<section class="hero"><div class="in">
+  <h1 tabindex="-1"><span>융합소프트웨어학부는</span> <a href="#/majors/applied">${demo('applied', 'mini')}<span>서비스를 만들고,</span></a> <a href="#/majors/data"><span>데이터를 읽고,</span>${demo('data', 'mini')}</a> <a href="#/majors/ai">${demo('ai', 'mini')}<span>인공지능을 훈련합니다.</span></a></h1>
+  <div class="under"><p class="lead">${LEAD}</p><div class="btns"><a class="btn b" href="#/new">처음이라면 여기부터</a><a class="btn" href="#/majors">전공 비교하기</a></div></div>
 </div></section>
 <section class="me" aria-label="내 전공 바로가기"><div class="in">
   <div class="pick"><h2>내 전공</h2><div class="seg" data-act="me" role="group" aria-label="내 전공">${MAJORS.map(m => `<button type="button" data-m="${m.id}" aria-pressed="${me.major === m.id}">${m.short}</button>`).join('')}</div>
@@ -91,11 +87,12 @@ const home = () => `
   <div><div class="head"><h2>공지사항</h2>${board(6)}</div><ul class="rows" id="notices">${noticeRows(NOTICES.slice(0, 6))}</ul><a class="more" style="margin-top:12px" href="#/news">공지 전체 보기</a></div>
   ${schedule()}</div></section>
 ${story()}
+${intro()}
 <section class="band"><div class="in"><div class="head"><h2>최근 행사</h2><a class="more" href="${page(9805)}" ${ext}>포토 갤러리</a></div>
   ${USE_PHOTOS ? `<div class="photos">${PHOTOS.map(p => `<a href="${p.url}" ${ext}><img src="../assets/photos/${p.img}.jpg" alt="${p.alt}" loading="lazy"><b>${p.title}</b><time class="small mute" datetime="${p.date}">${dot(p.date)}</time></a>`).join('')}</div>` : `<ul class="rows">${noticeRows([...PHOTOS].sort((a, b) => b.date.localeCompare(a.date)).map(p => ({ ...p, type: '행사' })))}</ul>`}</div></section>
-<section class="band navy"><div class="in duo"><div><div class="head"><h2>학부 연구실</h2><a class="more" href="#/people">교수진 보기</a></div>${labs()}</div>
+<section class="band dark"><div class="in duo"><div><div class="head"><h2>학부 연구실</h2><a class="more" href="#/people">교수진 보기</a></div>${labs()}</div>
 <div><div class="head"><h2>융합연구소</h2></div><ul class="res-list">${RESEARCH.map(r => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ul></div></div></section>
-<section class="band" id="office"><div class="in need"><div><h2 style="margin-bottom:20px">학부 사무실</h2><p>${OFFICE.room}<br>${OFFICE.addr}</p><div class="btns" style="margin-top:22px"><a class="btn b" href="tel:${OFFICE.tel}">${OFFICE.tel}</a><a class="btn" style="background:var(--soft)" href="https://map.naver.com/p/search/${encodeURIComponent('명지대학교 인문캠퍼스')}" ${ext}>지도에서 보기</a></div></div>
+<section class="band" id="office"><div class="in need"><div><h2 style="margin-bottom:20px">학부 사무실</h2><p>${OFFICE.room}<br>${OFFICE.addr}</p><div class="btns" style="margin-top:22px"><a class="btn b" href="tel:${OFFICE.tel}">${OFFICE.tel}</a><a class="btn" href="https://map.naver.com/p/search/${encodeURIComponent('명지대학교 인문캠퍼스')}" ${ext}>지도에서 보기</a></div></div>
 <div><h2 style="margin-bottom:20px">영상으로 보기</h2><ul class="rows"><li><a style="display:block" href="https://www.youtube.com/watch?v=bSjoIgFPFZI" ${ext}><span class="t">융합소프트웨어학부 소개</span></a></li><li><a style="display:block" href="https://www.youtube.com/watch?v=JGXXVGZoCiE" ${ext}><span class="t">학부생 인터뷰</span></a></li></ul></div></div></section>`;
 
 // 과목: 구분별 표(GROUPS)를 전공별 4년 과정으로 합칩니다.
@@ -114,11 +111,11 @@ const taken = id => (me.taken[id] || []).filter(k => sets[id].has(k));
 const tabs = cur => `<nav class="tabs" aria-label="전공 선택"><div class="in"><a href="#/majors" ${cur ? '' : 'aria-current="page"'}>전공 비교</a>${MAJORS.map(x => `<a data-tab="${x.id}" href="#/majors/${x.id}" ${x.id === cur ? 'aria-current="page"' : ''}>${x.short}</a>`).join('')}</div></nav>`;
 
 const compare = () => {
-  const row = (t, id, f) => `<h2 ${id ? `id="${id}"` : ''}>${t}</h2>${MAJORS.map(m => `<div class="c" style="--c:var(--${m.id})"><b>${m.short}</b>${f(m)}</div>`).join('')}`;
+  const row = (t, id, f) => `<h2 ${id ? `id="${id}"` : ''}>${t}</h2>${MAJORS.map(m => `<div class="c"><b>${m.short}</b>${f(m)}</div>`).join('')}`;
   const share = (a, b) => all(major(a)).filter(c => major(b).groups.includes(c.g)).length;
   return `${tabs('')}
 <section class="pg plain"><div class="in"><h1 tabindex="-1">어떤 전공이 맞을까요?</h1><p>데이터사이언스와 인공지능은 전공과목 ${share('data', 'ai')}개가 겹칩니다. 응용소프트웨어는 두 전공과 ${share('applied', 'data')}개가 겹칩니다.</p></div></section>
-<section class="band" style="padding-top:0"><div class="in"><div class="cards">${MAJORS.map(m => `<a class="t-${m.id}" href="#/majors/${m.id}">${still(m.id)}<h3>${m.short}</h3><p>${m.lead}</p><span class="go">자세히 보기</span></a>`).join('')}</div>
+<section class="band" style="padding-top:0"><div class="in"><div class="cards">${MAJORS.map(m => `<a href="#/majors/${m.id}">${demo(m.id, 'idle')}<h3>${m.short}</h3><p>${m.lead}</p><span class="go">자세히 보기</span></a>`).join('')}</div>
 <div class="cmp">
 ${row('주로 배우는 것', '', m => m.learn)}
 ${row('이 전공에만 있는 과목', '', m => { const o = all(m).filter(isOnly); return `<p class="big">${o.length}<small>과목</small></p>${o.slice(0, 5).map(c => esc(c.name)).join(', ')} 등`; })}
@@ -157,25 +154,25 @@ const WISH = [0, 1, 2].flatMap(i => MAJORS.map(m => [m.id, m.uses[i]]));
 const taste = draw => {
   const n = Object.fromEntries(MAJORS.map(m => [m.id, WISH.filter((w, i) => w[0] === m.id && liked.has(i)).length]));
   const top = Math.max(...Object.values(n)), win = MAJORS.filter(m => top && n[m.id] === top);
-  const f = id => top ? .25 + n[id] * .25 : 1, z = id => top ? .72 + n[id] * .16 : .9;
-  if (draw) MAJORS.forEach(m => { const t = $(`#fit [data-p=${m.id}]`); t.style.opacity = f(m.id); t.style.scale = z(m.id); });
+  const f = id => 200 + n[id] * 230;
+  if (draw) MAJORS.forEach(m => { $(`#fit [data-p=${m.id}]`).style.fontWeight = f(m.id); });
   const text = `<p class="res">${!top ? '마음에 드는 것을 골라 보세요.' : win.length === 1 ? `${win[0].name}에 가깝습니다` : win.length === 3 ? '세 전공 모두에 관심이 있네요' : `${win.map(m => m.short).join(', ')}에 가깝습니다`}</p>
-  <p class="mute">${!top ? '고른 만큼 전공의 조형이 커집니다.' : win.map(m => m.lead).join(' ')}</p>${win.map(m => `<a class="btn ${m.id}" href="#/majors/${m.id}">${m.short} 보기</a>`).join('')}`;
-  return draw ? text : `<div class="mix" aria-hidden="true">${MAJORS.map(m => `<span data-p="${m.id}" style="opacity:${f(m.id)};scale:${z(m.id)}">${still(m.id)}</span>`).join('')}</div><div id="why">${text}</div>`;
+  <p class="mute">${!top ? '고른 만큼 전공 이름이 굵어집니다.' : win.map(m => m.lead).join(' ')}</p>${win.map(m => `<a class="btn b" href="#/majors/${m.id}">${m.short} 보기</a>`).join('')}`;
+  return draw ? text : `<div class="mix">${MAJORS.map(m => `<span data-p="${m.id}" style="font-weight:${f(m.id)}">${m.short}</span>`).join('')}</div><div id="why">${text}</div>`;
 };
-const path = () => { const m = major(pathMajor); return [1, 2, 3, 4].map(y => `<li><span class="yr">${y}학년</span><h3>${YEARS[y][0]}</h3><p>${YEARS[y][1]}</p><ul class="cs" style="--c:var(--${m.id}-t)">${all(m).filter(c => c.y === y).map(c => courseCard(c)).join('')}</ul></li>`).join(''); };
+const path = () => { const m = major(pathMajor); return [1, 2, 3, 4].map(y => `<li><span class="yr">${y}학년</span><h3>${YEARS[y][0]}</h3><p>${YEARS[y][1]}</p><ul class="cs">${all(m).filter(c => c.y === y).map(c => courseCard(c)).join('')}</ul></li>`).join(''); };
 const fresh = () => `
-<section class="hi" data-pose="apart">${obj('apart')}<div class="in"><h1 tabindex="-1">처음 만나는 융합소프트웨어학부</h1><p>코딩을 처음 배우는 사람도 시작할 수 있습니다. 1학년에는 세 전공이 같은 과목으로 출발하고, 학년이 오르면서 서버와 클라우드, 데이터 분석, 인공지능 중 하나를 깊게 배웁니다.</p>
+<section class="hi"><div class="in"><h1 tabindex="-1">처음 만나는 융합소프트웨어학부</h1><p>코딩을 처음 배우는 사람도 시작할 수 있습니다. 1학년에는 세 전공이 같은 과목으로 출발하고, 학년이 오르면서 서버와 클라우드, 데이터 분석, 인공지능 중 하나를 깊게 배웁니다.</p>
 <ul class="btns"><li><a class="btn b" href="#/new/taste">맞는 전공 찾기</a></li><li><a class="btn" href="#/new/path">4년 미리 보기</a></li><li><a class="btn" href="#/new/when">전공 정하는 때</a></li><li><a class="btn" href="#/new/faq">자주 묻는 질문</a></li></ul></div></section>
 <section class="band" id="taste"><div class="in"><div class="head"><div><h2>무엇을 만들어 보고 싶나요?</h2><p class="mute" style="margin-top:6px">여러 개를 골라도 됩니다. 전공들이 직접 든 예입니다.</p></div></div>
-<div class="taste"><div class="wish" role="group" aria-label="해 보고 싶은 것">${WISH.map((w, i) => `<button type="button" class="${w[0]}" data-wish="${i}" aria-pressed="${liked.has(i)}">${esc(w[1])}</button>`).join('')}</div><div class="fit" id="fit" aria-live="polite">${taste()}</div></div></div></section>
+<div class="taste"><div class="wish" role="group" aria-label="해 보고 싶은 것">${WISH.map((w, i) => `<button type="button" data-wish="${i}" aria-pressed="${liked.has(i)}">${esc(w[1])}</button>`).join('')}</div><div class="fit" id="fit" aria-live="polite">${taste()}</div></div></div></section>
 <section class="band soft" id="path"><div class="in"><div class="head"><div><h2>4년 동안 이렇게 배웁니다</h2><p class="mute" style="margin-top:6px">과목을 누르면 무엇을 배우는지 나옵니다.</p></div><div class="chips" data-act="path" role="group" aria-label="전공 선택">${MAJORS.map(m => `<button type="button" data-m="${m.id}" aria-pressed="${m.id === pathMajor}">${m.short}</button>`).join('')}</div></div><ol class="path" id="years">${path()}</ol></div></section>
 <section class="band" id="when"><div class="in"><div class="head"><h2>전공은 언제 정하나요?</h2><a class="more" href="${MAJORFREE}" ${ext}>학교 안내 원문</a></div>
 <p style="max-width:40em;margin-bottom:28px">자율전공이나 단과대학으로 입학했다면 두 학기를 보낸 뒤에 정합니다. 1학년 동안 들어 보고 고를 수 있습니다.</p>
 <div class="need"><div><h3>고를 수 있는 범위</h3><ul class="ln"><li><b>단과대학 단위로 입학</b><br>인공지능·소프트웨어융합대학 안의 전공 중에서 고릅니다.</li><li><b>아너칼리지로 입학</b><br>인문·자연캠퍼스의 전공 대부분에서 고릅니다. 미래융합대학과 스포츠·예술대학은 빠집니다.</li></ul></div>
 <div><h3>2026학년도 입학생 일정</h3><ul class="ln"><li><b>11월~12월</b> 전공 설명회와 상담</li><li><b>12월 14일~18일</b> 학생정보시스템에서 전공 선택</li><li><b>다음 해 1월 29일</b> 소속 변경 확인</li><li><b>2월 1일~19일</b> 새 전공으로 수강신청</li></ul><p class="small mute" style="margin-top:12px">다음 해 입학생 일정은 아직 나오지 않았습니다.</p></div></div>
 </div></section>
-<section class="band navy" id="faq"><div class="in"><div class="head"><h2>자주 묻는 질문</h2></div><div class="faq">${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></section>
+<section class="band dark" id="faq"><div class="in"><div class="head"><h2>자주 묻는 질문</h2></div><div class="faq">${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></section>
 <section class="band"><div class="in"><div class="head"><h2>더 보고 싶다면</h2></div><div class="labs">
 ${MAJORS.map(m => `<a href="${m.qa}" ${ext}><b>${m.short}, 전공이 직접 답한 Q&amp;A</b><span class="mute">학교 자료</span></a>`).join('')}
 <a href="https://blog.naver.com/mjupr/223916357523" ${ext}><b>선배가 알려주는 응용소프트웨어전공</b><span class="mute">블로그</span></a><a href="https://www.youtube.com/watch?v=bSjoIgFPFZI" ${ext}><b>융합소프트웨어학부 소개 영상</b><span class="mute">유튜브</span></a><a href="https://www.youtube.com/watch?v=JGXXVGZoCiE" ${ext}><b>학부생 인터뷰</b><span class="mute">유튜브</span></a></div>
@@ -191,8 +188,7 @@ const drawProf = name => {
   const course = n => Object.values(COURSE).find(c => c.name === n);
   const go = [i.site && ['홈페이지', i.site], p.lab && i.intro && ['연구실 소개 자료', post(1659, i.intro)], i.more && ['연구업적 전체', base + 'researchView.do'], i.courses.length && ['강의계획서', base + 'syllabusView.do']].filter(Boolean);
   const list = (t, r) => r.length ? `<h3>${t}</h3><ul class="tp yr2">${r.map(([y, x]) => `<li><span>${y}</span>${esc(x)}</li>`).join('')}</ul>` : '';
-  $('#course').className = 't-' + p.major;
-  $('#course').innerHTML = `<header>${still(p.major)}<p>${m.name}</p><h2 id="cname" tabindex="-1">${name} 교수</h2><p>${p.role}</p>${SHUT}</header>
+  $('#course').innerHTML = `<header><p>${m.name}</p><h2 id="cname" tabindex="-1">${name} 교수</h2><p>${p.role}</p>${SHUT}</header>
   <div class="bd"><ul class="con"><li><a href="tel:${p.tel}"><span>전화</span>${p.tel}</a></li><li><a href="mailto:${i.mail}"><span>이메일</span>${i.mail}</a></li>${i.room ? `<li><span>연구실</span>${i.room}</li>` : ''}</ul>
   ${go.length ? `<div class="out">${go.map(([t, u], k) => `<a class="btn${k || !i.site ? '' : ' b'}" href="${u}" ${ext}>${t}</a>`).join('')}</div>` : ''}
   ${i.field ? `<h3>연구분야</h3><p class="ds">${esc(i.field)}</p>` : ''}${p.lab ? `<h3>운영하는 연구실</h3><p class="ds">${esc(p.lab)}</p>` : ''}
@@ -210,8 +206,8 @@ const drawSheet = () => {
   const olds = CHANGES.filter(x => x[1] === c.name && c.g !== '인공' && !(c.g === '사인' && x[2] === '2026-2')).map(x => x[0]);
   const link = ks => ks.map(k => `<button type="button" data-open="${esc(k)}">${esc(COURSE[k].name)}</button>`).join('');
   const plan = $('.plan')?.dataset.id, on = plan && taken(plan).includes(c.key);
-  const tone = GROUPS[c.g].tone, by = teachers(c.name); $('#course').className = tone ? 't-' + tone : 'base';
-  $('#course').innerHTML = `<header>${still(tone || 'fusion')}<p>${GROUPS[c.g].name}</p><h2 id="cname" tabindex="-1">${esc(c.name)}</h2><p>${c.y}학년 ${c.s}학기, 3학점${c.must ? ', 전공필수' : ''}</p>${SHUT}</header>
+  const by = teachers(c.name);
+  $('#course').innerHTML = `<header><p>${GROUPS[c.g].name}</p><h2 id="cname" tabindex="-1">${esc(c.name)}</h2><p>${c.y}학년 ${c.s}학기, 3학점${c.must ? ', 전공필수' : ''}</p>${SHUT}</header>
   <div class="bd"><p class="ds">${esc(desc)}</p><h3>다루는 내용</h3><ul class="tp">${topics.split(',').map(t => `<li>${esc(t)}</li>`).join('')}</ul>
   ${before.length ? `<h3>먼저 들으면 좋은 과목</h3><div class="ln2">${link(before)}</div>` : ''}${next.length ? `<h3>이어서 들을 과목</h3><div class="ln2">${link(next)}</div>` : ''}
   ${by.length ? `<h3>2026학년도 2학기에 가르친 교수</h3><div class="ln2">${by.map(p => `<button type="button" data-open="@${p.name}">${p.name}</button>`).join('')}</div>` : ''}
@@ -233,13 +229,14 @@ const majorPage = id => {
   const m = major(id), cs = all(m), mine = taken(id);
   const list = (y, t) => `<ul data-t="${t}학기">${cs.filter(c => c.y === y && c.s === t).map(c => courseCard(c, mine.includes(c.key))).join('')}</ul>`;
   return `${tabs(id)}
-<section class="pg has t-${id}" data-pose="${id}">${obj(id)}<div class="in"><h1 tabindex="-1">${m.name}</h1><p>${m.about}</p><div class="btns"><a class="btn b" href="#/majors/${id}/plan">교육과정</a><a class="btn b" href="#/majors/${id}/credits">졸업학점 계산</a><a class="btn b" href="#/majors/${id}/transfer">전과·복수전공</a></div></div></section>
+<section class="pg has"><div class="in"><h1 tabindex="-1">${m.name}</h1><p>${m.about}</p><div class="btns"><a class="btn b" href="#/majors/${id}/plan">교육과정</a><a class="btn" href="#/majors/${id}/credits">졸업학점 계산</a><a class="btn" href="#/majors/${id}/transfer">전과·복수전공</a></div></div></section>
+<section class="dark wide">${demo(id, 'full')}</section>
 <section class="band" style="padding-bottom:0"><dl class="in facts"><div><dt>주로 배우는 것</dt><dd>${m.learn}</dd></div><div><dt>졸업 후 진로</dt><dd>${m.careers.join(', ')}</dd></div><div><dt>진출 분야</dt><dd>${m.fields}</dd></div></dl></section>
-<section class="band" id="plan" style="--c:var(--${id}-t)"><div class="in">
+<section class="band" id="plan"><div class="in">
   <div class="head"><div><h2>4년 교육과정</h2><p class="mute" style="margin-top:6px">과목을 누르면 무엇을 배우는지 나옵니다. 오른쪽 동그라미는 들은 과목 표시입니다.</p></div><div class="chips" data-act="course" role="group" aria-label="과목 표시"><button type="button" data-f="all" aria-pressed="true">전체</button><button type="button" data-f="only" aria-pressed="false">이 전공에만 있는 과목</button><button type="button" data-f="must" aria-pressed="false">전공필수</button>${id === 'applied' ? '<button type="button" data-f="new" aria-pressed="false">이름이 바뀐 과목</button>' : ''}<button type="button" data-f="left" aria-pressed="false">안 들은 과목</button></div></div>
   <div class="plan" data-id="${id}"><span class="h">학년</span><span class="h">1학기</span><span class="h">2학기</span>${[1, 2, 3, 4].map(y => `<b>${y}학년</b>${list(y, 1)}${list(y, 2)}`).join('')}</div>
   <div class="took" id="took"></div>
-  <p class="key"><span style="--k:var(--${id}-t)">이 전공에만 있는 과목</span><span style="--k:#d5dce8">다른 전공에도 있는 과목</span><span style="--k:var(--navy)">들은 과목</span></p>
+  <p class="key"><span style="--k:var(--tint)">이 전공에만 있는 과목</span><span style="--k:#e4e4e7">다른 전공에도 있는 과목</span><span style="--k:var(--ink)">들은 과목</span></p>
   <p class="small mute" style="margin-top:12px"><a class="lk" href="${CHANGE_POST}" ${ext}>2026학년도 2학기 교과과정 개편 안내</a> 기준이며, 학기는 학교 사정에 따라 바뀔 수 있습니다. ${m.note} <a class="lk" href="${m.links.curriculum}" ${ext}>이전 학번 교과과정</a></p>
   <a class="alert" href="#/changes"><b>예전 이름으로 과목을 찾고 있나요?</b><span>2026학년도에 바뀐 과목 이름을 모아 두었습니다.</span></a>
 </div></section>
@@ -280,12 +277,12 @@ const drawCalc = () => {
 
 const peopleList = (f, q) => MAJORS.filter(m => !f || m.id === f).map(m => {
   const ps = PEOPLE.filter(p => p.major === m.id && (!q || match(p.name + ' ' + (p.lab || '') + p.role + PROF[p.name].field + PROF[p.name].courses, q)));
-  return ps.length ? `<h2 class="gh">${m.name}</h2><ul class="ppl">${ps.map(p => { const i = PROF[p.name]; return `<li class="t-${m.id}"><button type="button" class="pc" data-open="@${p.name}" aria-haspopup="dialog">${USE_PHOTOS ? `<img src="../assets/people/${p.img}.jpg" alt="" width="88" height="100">` : ''}<b>${p.name}</b><span>${p.role}</span><em>${esc(i.field || p.lab || '')}</em></button><p>${i.site ? `<a href="${i.site}" ${ext}>${p.lab ? '연구실 사이트' : '홈페이지'}</a>` : i.intro ? `<a href="${post(1659, i.intro)}" ${ext}>연구실 소개</a>` : ''}<a href="tel:${p.tel}" aria-label="${p.name} 교수에게 전화 ${p.tel}">${p.tel}</a></p></li>`; }).join('')}</ul>` : '';
+  return ps.length ? `<h2 class="gh">${m.name}</h2><ul class="ppl">${ps.map(p => { const i = PROF[p.name]; return `<li><button type="button" class="pc" data-open="@${p.name}" aria-haspopup="dialog">${USE_PHOTOS ? `<img src="../assets/people/${p.img}.jpg" alt="" width="88" height="100">` : ''}<b>${p.name}</b><span>${p.role}</span><em>${esc(i.field || p.lab || '')}</em></button><p>${i.site ? `<a href="${i.site}" ${ext}>${p.lab ? '연구실 사이트' : '홈페이지'}</a>` : i.intro ? `<a href="${post(1659, i.intro)}" ${ext}>연구실 소개</a>` : ''}<a href="tel:${p.tel}" aria-label="${p.name} 교수에게 전화 ${p.tel}">${p.tel}</a></p></li>`; }).join('')}</ul>` : '';
 }).join('') || '<p>찾는 교수님이 없습니다. 이름이나 연구분야를 다시 확인해 주세요.</p>';
 const people = f => { who = f || ''; return `
 <section class="pg plain"><div class="in"><h1 tabindex="-1">교수·연구실</h1><p>교수님을 누르면 연구분야, 맡은 과목, 최근 논문과 연락처가 나옵니다.</p></div></section>
 <section class="band" style="padding-top:12px;padding-bottom:40px"><div class="in"><div class="tools"><input id="pq" type="search" placeholder="이름, 연구분야, 과목" aria-label="교수 찾기" autocomplete="off"><div class="chips" data-act="people" role="group" aria-label="전공별 보기">${[['', '전체'], ...MAJORS.map(m => [m.id, m.short])].map(([k, t]) => `<button type="button" data-m="${k}" aria-pressed="${k === who}">${t}</button>`).join('')}</div></div><div id="plist">${peopleList(who, '')}</div><p class="mute">${EMERITI}</p></div></section>
-<section class="band navy" id="labs"><div class="in"><div class="head"><h2>연구실·연구소 바로가기</h2></div>${labs()}<div class="labs">${LINKS.map(([t, x, u]) => `<a href="${u}" ${ext}><b>${t}</b><span class="mute">${x}</span></a>`).join('')}</div></div></section>`; };
+<section class="band dark" id="labs"><div class="in"><div class="head"><h2>연구실·연구소 바로가기</h2></div>${labs()}<div class="labs">${LINKS.map(([t, x, u]) => `<a href="${u}" ${ext}><b>${t}</b><span class="mute">${x}</span></a>`).join('')}</div></div></section>`; };
 
 const news = () => `
 <section class="pg plain"><div class="in"><h1 tabindex="-1">공지·자료</h1></div></section>
@@ -295,18 +292,19 @@ const news = () => `
 $('#foot').innerHTML = `<div class="in"><p><b>명지대학교 융합소프트웨어학부</b><br>${OFFICE.addr}<br>${OFFICE.room}</p><p>학부 사무실<br><a class="tel" href="tel:${OFFICE.tel}">${OFFICE.tel}</a></p><ul><li><a href="#/about">학부 소개</a></li><li><a href="${SITE}/mjukr/index.do" ${ext}>명지대학교</a></li><li><a href="${page(9900)}" ${ext}>학생회</a></li><li><a href="${SITE}/mjukr/145/subview.do" ${ext}><b>개인정보처리방침</b></a></li></ul><p class="draft">개인이 만든 개선 시안이며 명지대학교의 공식 홈페이지가 아닙니다. 내용은 2026년 12월 29일 학교 홈페이지 기준입니다. <a class="lk" href="${SITE}/software/index.do" ${ext}>공식 홈페이지</a></p></div>`;
 
 // 화면에 들어올 때 한 번만 떠오름. 끝나면 클래스를 지워 원래 상태로 둡니다.
-const RV = '.duo>*,.rows li,.labs>*,.res-list li,.plan>b,.plan>ul,.cards a,.cmp .c,.path>li,.wish button,.need>div,.faq details,.ppl li,.chg li,.facts>div,.calc label,.forms a,.took,.band .head>:first-child';
-let eye, eyeStep, eyeTop;
-const step = (st, i) => { st.dataset.step = i; st.dataset.pose = ['apart', 'applied', 'data', 'ai', 'fusion'][i]; SHAPE.wake(); };
+const RV = '.duo>*,.rows li,.labs>*,.res-list li,.plan>b,.plan>ul,.cards a,.cmp .c,.path>li,.wish button,.need>div,.faq details,.ppl li,.aims>div,.chg li,.facts>div,.calc label,.forms a,.took,.tiles li,.band .head>:first-child';
+let eye, eyeStep;
+// 소개 문장은 내려 읽는 만큼 진해집니다
+const read = () => { const p = $('.say'); if (!p) return; const r = p.getBoundingClientRect(), w = $$('span', p), n = calm.matches ? w.length : (innerHeight * .88 - r.top) / (r.height + innerHeight * .3) * w.length; w.forEach((x, i) => x.classList.toggle('on', i < n)); };
+addEventListener('scroll', read, { passive: true });
 const watch = () => {
   eye?.disconnect(); eyeStep?.disconnect();
   const st = $('.story');
   if (st) {
-    eyeStep = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) step(st, $$('.step', st).indexOf(e.target)); }), { rootMargin: innerWidth < 821 ? '-74% 0px -25% 0px' : '-58% 0px -41% 0px' });
-    step(st, 0); $$('.step', st).forEach(x => eyeStep.observe(x));
+    eyeStep = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { st.dataset.step = $$('.step', st).indexOf(e.target); DEMO.wake(); } }), { rootMargin: '-50% 0px -49% 0px' });
+    $$('.step', st).forEach(x => eyeStep.observe(x));
   }
-  SHAPE.scan(); eyeTop?.disconnect(); document.body.classList.toggle('over', !!$('.hero'));
-  if ($('.hero')) { eyeTop = new IntersectionObserver(([e]) => document.body.classList.toggle('over', e.isIntersecting), { rootMargin: '-72px 0px 0px 0px' }); eyeTop.observe($('.hero')); }
+  DEMO.scan(); read();
   if (calm.matches) return;
   eye = new IntersectionObserver(es => es.forEach(({ target: t, isIntersecting, boundingClientRect: r }) => {
     if (!isIntersecting && r.top > 0) return;
@@ -364,7 +362,7 @@ document.addEventListener('click', e => {
   const op = e.target.closest('[data-open]');
   if (op) { const step = 'step' in op.dataset && op.nextElementSibling?.hasAttribute('data-step') ? 0 : 1; openCourse(op.dataset.open); if ('step' in op.dataset) $$('#course [data-step]')[step]?.focus(); return; }
   const w = e.target.closest('[data-wish]');
-  if (w) { const i = +w.dataset.wish; liked.has(i) ? liked.delete(i) : liked.add(i); w.setAttribute('aria-pressed', liked.has(i)); $('#why').innerHTML = taste(true); move($('#why'), RISE); move($(`#fit [data-p=${WISH[i][0]}]`), POP, 500); return; }
+  if (w) { const i = +w.dataset.wish; liked.has(i) ? liked.delete(i) : liked.add(i); w.setAttribute('aria-pressed', liked.has(i)); $('#why').innerHTML = taste(true); move($('#why'), RISE); return; }
   const course = e.target.closest('[data-course]');
   if (course) {
     const id = $('.plan').dataset.id, k = course.dataset.course, s = new Set(taken(id));
@@ -378,7 +376,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
   if ($('#search').open) $('#search').close();
   if ($('#course').open) { pushed = false; $('#course').close(); }
-  if (/^#\/majors\/\w+$/.test(a.getAttribute('href'))) $('img', a)?.style.setProperty('view-transition-name', 'shape');
+  if (/^#\/majors\/\w+$/.test(a.getAttribute('href'))) $('.demo', a)?.style.setProperty('view-transition-name', 'shape');
   if (a.dataset.tab) { // 전공을 바꿔도 보던 위치(교육과정, 졸업학점, 전과)를 유지
     const at = ['transfer', 'credits', 'plan'].find(id => $('#' + id)?.getBoundingClientRect().top < 220);
     if (at && $('.plan')) { e.preventDefault(); location.hash = `#/majors/${a.dataset.tab}/${at}`; return; }
@@ -392,11 +390,6 @@ document.addEventListener('input', e => {
   if (t.id === 'myCohort') { me.cohort = t.value; save(); $('#tiles').innerHTML = tiles(); }
   if (t.closest('#calc')) { me.earned[+t.id.slice(2)] = Math.max(0, Math.min(200, Math.floor(+t.value) || 0)); save(); drawCalc(); }
 });
-// 첫 화면: 전공 이름에 마우스나 초점이 가면 그 전공의 조형만 남습니다
-const mood = id => { const h = $('.hero'), pose = id || 'fusion'; if (!h || h.dataset.pose === pose) return; h.dataset.pose = pose; SHAPE.wake(); };
-$('#main').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') mood(e.target.closest('.trio a')?.dataset.m); });
-$('#main').addEventListener('focusin', e => mood(e.target.closest('.trio a')?.dataset.m));
-
 // 검색
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const cho = s => [...s].map(c => { const n = c.charCodeAt(0) - 44032; return n >= 0 && n < 11172 ? CHO[Math.floor(n / 588)] : c; }).join('');
