@@ -22,7 +22,7 @@ const say = t => { $('#say').textContent = t; };
 
 // 전공 체험 화면(demo.js, lab.js). size: mini 글 속, idle 보기만. stage는 화면을 채우는 조작 가능한 체험입니다.
 const demo = (id, size) => `<span class="demo" data-demo="${id}" data-size="${size}" aria-hidden="true"></span>`;
-const ALT = { applied: '전 세계 접속을 나눠 처리하는 서버망 모의 실험', data: '실제 관측 자료로 그린 별 지도', ai: '신경망이 자동차를 운전하는 모의 실험' };
+const ALT = { applied: '전 세계 접속을 나눠 처리하는 서버망 모의 실험', data: '실제 승하차 기록으로 그린 수도권 지하철의 하루', ai: '학습된 신경망이 로봇을 걷게 하는 모의 실험', dna: '유전체에서 변이를 찾는 모의 실험', money: '거래망에서 이상 거래를 찾는 모의 실험', factory: '기판에서 불량을 찾는 모의 실험' };
 const stage = (id, text, cls = '') => `<section class="stage dark ${cls}"><div class="txt">${text}</div><div class="demo" data-demo="${id}" data-size="full" role="img" aria-label="${ALT[id]}"></div><div class="bar"><p class="note"></p><p class="hint"></p><div class="ctl"></div></div></section>`;
 
 const now = new Date();
@@ -155,6 +155,10 @@ const changes = () => `
 
 // 신입생 안내
 let liked = new Set(), pathMajor = 'applied';
+// 바로 움직여 볼 수 있는 항목과 장면
+const PLAY = [['유전체', 'dna'], ['교통 혼잡', 'data'], ['금융 거래', 'money'], ['제조 결함', 'factory'], ['몰리는 접속', 'applied']], sceneOf = t => PLAY.find(([k]) => t.includes(k))?.[1];
+let toy = 'dna';
+const toyBox = () => stage(toy, '', 'tile');
 const WISH = [0, 1, 2].flatMap(i => MAJORS.map(m => [m.id, m.uses[i]]));
 const taste = draw => {
   const n = Object.fromEntries(MAJORS.map(m => [m.id, WISH.filter((w, i) => w[0] === m.id && liked.has(i)).length]));
@@ -169,8 +173,8 @@ const path = () => grid(major(pathMajor));
 const fresh = () => `
 <section class="hi"><div class="in"><h1 tabindex="-1">처음 만나는 융합소프트웨어학부</h1><p>코딩을 처음 배우는 사람도 시작할 수 있습니다. 1학년에는 세 전공이 같은 과목으로 출발하고, 학년이 오르면서 서버와 클라우드, 데이터 분석, 인공지능 중 하나를 깊게 배웁니다.</p>
 <ul class="btns"><li><a class="btn b" href="#/new/taste">맞는 전공 찾기</a></li><li><a class="btn" href="#/new/path">4년 미리 보기</a></li><li><a class="btn" href="#/new/when">전공 정하는 때</a></li><li><a class="btn" href="#/new/faq">자주 묻는 질문</a></li></ul></div></section>
-<section class="band" id="taste"><div class="in"><div class="head"><div><h2>무엇을 만들어 보고 싶나요?</h2><p class="mute" style="margin-top:6px">여러 개를 골라도 됩니다. 전공들이 직접 든 예입니다.</p></div></div>
-<div class="taste"><div class="wish" role="group" aria-label="해 보고 싶은 것">${WISH.map((w, i) => `<button type="button" data-wish="${i}" aria-pressed="${liked.has(i)}">${esc(w[1])}</button>`).join('')}</div><div class="fit" id="fit" aria-live="polite">${taste()}</div></div></div></section>
+<section class="band" id="taste"><div class="in"><div class="head"><div><h2>무엇을 만들어 보고 싶나요?</h2><p class="mute" style="margin-top:6px">전공들이 직접 든 예입니다. 세모가 붙은 것은 고르면 바로 움직여 볼 수 있습니다.</p></div></div>
+<div class="taste"><div><div class="wish" role="group" aria-label="해 보고 싶은 것">${WISH.map((w, i) => `<button type="button" data-wish="${i}" aria-pressed="${liked.has(i)}"${sceneOf(w[1]) ? ' class="run"' : ''}>${esc(w[1])}</button>`).join('')}</div><div class="fit" id="fit" aria-live="polite">${taste()}</div></div><div class="toy" id="toy">${toyBox()}</div></div></div></section>
 <section class="band soft" id="path"><div class="in"><div class="head"><div><h2>4년 동안 이렇게 배웁니다</h2><p class="mute" style="margin-top:6px">과목을 누르면 무엇을 배우는지 나옵니다.</p></div><div class="chips" data-act="path" role="group" aria-label="전공 선택">${MAJORS.map(m => `<button type="button" data-m="${m.id}" aria-pressed="${m.id === pathMajor}">${m.short}</button>`).join('')}</div></div><div id="years">${path()}</div></div></section>
 <section class="band" id="when"><div class="in"><div class="head"><h2>전공은 언제 정하나요?</h2><a class="more" href="${MAJORFREE}" ${ext}>학교 안내 원문</a></div>
 <p style="max-width:40em;margin-bottom:28px">자율전공이나 단과대학으로 입학했다면 두 학기를 보낸 뒤에 정합니다. 1학년 동안 들어 보고 고를 수 있습니다.</p>
@@ -223,7 +227,7 @@ const drawSheet = () => {
   ${before.length ? `<h3>먼저 들으면 좋은 과목</h3><div class="ln2">${link(before)}</div>` : ''}${next.length ? `<h3>이어서 들을 과목</h3><div class="ln2">${link(next)}</div>` : ''}
   ${by.length ? `<h3>2026학년도 2학기에 가르친 교수</h3><div class="ln2">${by.map(p => `<button type="button" data-open="@${p.name}">${p.name}</button>`).join('')}</div>` : ''}
   ${olds.length ? `<h3>예전 이름</h3><p>${olds.map(esc).join(', ')}</p>` : ''}
-  <p class="small mute src">${seq ? `2026학년도 2학기 강의계획서를 요약했습니다. 분반과 학기에 따라 다를 수 있습니다. <a class="lk" href="${syl(seq)}" ${ext}>강의계획서 원문</a>` : '공개된 강의계획서를 찾지 못해, 같은 이름의 과목에서 보통 배우는 내용을 적었습니다. 실제 수업은 다를 수 있습니다.'}${before.length || next.length ? ' 과목 순서는 내용을 보고 정한 제안이며 학교 규정이 아닙니다.' : ''}</p></div>
+  <p class="small mute src">${seq ? `${sylTerm(seq)} 강의계획서를 요약했습니다. ${seq.length > 15 ? '몇 해 전 자료라 지금 수업과 다를 수 있습니다.' : '분반과 학기에 따라 다를 수 있습니다.'} <a class="lk" href="${syl(seq)}" ${ext}>강의계획서 원문</a>` : '공개된 강의계획서를 찾지 못해, 같은 이름의 과목에서 보통 배우는 내용을 적었습니다. 실제 수업은 다를 수 있습니다.'}${before.length || next.length ? ' 과목 순서는 내용을 보고 정한 제안이며 학교 규정이 아닙니다.' : ''}</p></div>
   <footer>${i > -1 ? `<button type="button" data-open="${esc(l[(i + l.length - 1) % l.length].id)}" data-step aria-label="이전 과목, ${esc(l[(i + l.length - 1) % l.length].name)}">이전</button><button type="button" data-open="${esc(l[(i + 1) % l.length].id)}" data-step aria-label="다음 과목, ${esc(l[(i + 1) % l.length].name)}">다음</button>` : ''}${plan ? `<button type="button" class="did" data-course="${esc(c.key)}" aria-pressed="${on}">${on ? '들은 과목입니다' : '들은 과목으로 표시'}</button>` : ''}</footer>`;
 };
 const openCourse = id => {
@@ -391,7 +395,7 @@ document.addEventListener('click', e => {
   if (op && op.closest('.plan,.basic') && $('.plan').dataset.mode === 'check') return flip(op.closest('.basic') ? 'basic' : $('.plan').dataset.id, op.dataset.key);
   if (op) { const step = 'step' in op.dataset && op.nextElementSibling?.hasAttribute('data-step') ? 0 : 1; openCourse(op.dataset.open); if ('step' in op.dataset) $$('#course [data-step]')[step]?.focus(); return; }
   const w = e.target.closest('[data-wish]');
-  if (w) { const i = +w.dataset.wish; liked.has(i) ? liked.delete(i) : liked.add(i); w.setAttribute('aria-pressed', liked.has(i)); $('#why').innerHTML = taste(true); move($('#why'), RISE); return; }
+  if (w) { const i = +w.dataset.wish; liked.has(i) ? liked.delete(i) : liked.add(i); w.setAttribute('aria-pressed', liked.has(i)); $('#why').innerHTML = taste(true); move($('#why'), RISE); const k = sceneOf(WISH[i][1]); if (k && k !== toy && liked.has(i)) { toy = k; $('#toy').innerHTML = toyBox(); DEMO.scan(); if (innerWidth < 900) $('#toy').scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
   const course = e.target.closest('[data-course]');
   if (course) {
     flip(course.dataset.set || $('.plan').dataset.id, course.dataset.course); drawSheet(); $('#course .did').focus(); return;
