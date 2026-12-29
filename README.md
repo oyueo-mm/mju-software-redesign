@@ -8,7 +8,11 @@
   - 과목 설명(`COURSES`): 강의계획서 번호가 있으면 2026학년도 2학기 강의계획서 요약, 없으면 일반적인 내용(화면에도 구분해서 표시)
   - 교수 정보(`PROF`): 학교 홈페이지의 교수 소개, 최근 3년 연구업적, 2026-2학기 강의계획서, 연구실 소개 자료 기준
 - `src/app.js`, `src/style.css`: 화면과 디자인
-- `src/demo.js`: 전공이 하는 일을 보여 주는 작은 프로그램 세 개(요청 분산, 데이터 정리, 신경망 학습). 신경망은 화면에서 실제로 학습합니다
+- `lab/`: 전공 체험 화면 세 개의 소스입니다. three.js로 그립니다. 고친 뒤 `cd lab && npm i && npm run build`를 실행하면 `assets/lab.js`가 만들어집니다
+  - 응용소프트웨어: 접속을 나눠 받는 서버망 모의 실험. 지도는 Natural Earth([world-atlas](https://github.com/topojson/world-atlas), ISC)
+  - 데이터사이언스: 실제 별 관측 자료. Yale Bright Star Catalogue와 Yale 시차 목록([hoshi-stars](https://github.com/johnmorrisdotca/hoshi-stars), MIT)
+  - 인공지능: 미리 학습한 신경망이 운전하는 자동차. 화면에서 처음부터 다시 배우게 할 수도 있습니다
+- `src/demo.js`: 체험 화면을 불러오는 코드
 - `assets/`: Pretendard 글꼴(OFL). 교수진과 행사 사진은 사용 허락을 받지 않아 저장소에 넣지 않았습니다.
 
 고친 뒤에는 `python3 build.py`로 완성본을 다시 만듭니다.

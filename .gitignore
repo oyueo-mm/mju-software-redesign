@@ -1,3 +1,4 @@
 assets/people/
 assets/photos/
 __pycache__/
+node_modules
